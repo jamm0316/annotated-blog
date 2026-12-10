@@ -24,6 +24,10 @@
 - `src/components/mdx/FailurePointPlayground.tsx` — 실패 장면별로 재생되는 시퀀스 (`async-job-queue-without-broker`)
 - `src/components/mdx/ClaimPlayground.tsx` — 원자적 선점·분산 락 장면 (`async-job-queue-without-broker`)
 - `src/components/mdx/RecoveryPlayground.tsx` — 회수 장면 타임라인 (`async-job-queue-without-broker`)
+- `src/components/mdx/DecisionTimelinePlayground.tsx` — 결정·기록·질문 시각 세 레인 타임라인, 수정 전/후 장면. 시간축은 구간마다 비율이 다르다(`SEG`) (`agent-memory-injection-timing`)
+- `src/components/mdx/IndexCutDiagram.tsx` — 기억 인덱스 줄 칸 그림(들어간 줄·잘린 줄) (`agent-memory-injection-timing`)
+- `src/components/mdx/InjectionPathPlayground.tsx` — 예시 기억 카드와 상황 버튼. 'git push 한 번 더'는 'git push'를 누른 뒤에만 켜지고 '처음부터'가 되돌린다 (`agent-memory-injection-timing`)
+- `src/components/mdx/CharBudgetDiagram.tsx` — 같은 글자 수 상한에 들어가는 긴 줄·짧은 줄 비교. 상자 줄 수는 `round(budget / longLen)`, 짧은 줄은 한 줄에 `floor(longLen / shortLen)` 개 (`agent-memory-injection-timing`)
 - 등록은 posts 도메인의 `src/mdx-components.tsx`
 
 ## 1. 컨텍스트 내부

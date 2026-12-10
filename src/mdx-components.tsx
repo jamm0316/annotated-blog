@@ -7,12 +7,16 @@ import Link from 'next/link';
 import { AuthzFlowDiagram } from '@/components/mdx/AuthzFlowDiagram';
 import { AuthzPointsDiagram } from '@/components/mdx/AuthzPointsDiagram';
 import { BatchPlayground } from '@/components/mdx/BatchPlayground';
+import { CharBudgetDiagram } from '@/components/mdx/CharBudgetDiagram';
 import { ClaimPlayground } from '@/components/mdx/ClaimPlayground';
 import { CodeBlock } from '@/components/mdx/CodeBlock';
+import { DecisionTimelinePlayground } from '@/components/mdx/DecisionTimelinePlayground';
 import { FailurePointPlayground } from '@/components/mdx/FailurePointPlayground';
 import { Figure } from '@/components/mdx/Figure';
 import { FigureRow } from '@/components/mdx/FigureRow';
 import { HeapPlayground } from '@/components/mdx/HeapPlayground';
+import { IndexCutDiagram } from '@/components/mdx/IndexCutDiagram';
+import { InjectionPathPlayground } from '@/components/mdx/InjectionPathPlayground';
 import { JobSequencePlayground } from '@/components/mdx/JobSequencePlayground';
 import { JobStateDiagram } from '@/components/mdx/JobStateDiagram';
 import { LoaderPlayground } from '@/components/mdx/LoaderPlayground';
@@ -30,11 +34,15 @@ const components: MDXComponents = {
   AuthzFlowDiagram,
   AuthzPointsDiagram,
   BatchPlayground,
+  CharBudgetDiagram,
   ClaimPlayground,
+  DecisionTimelinePlayground,
   FailurePointPlayground,
   Figure,
   FigureRow,
   HeapPlayground,
+  IndexCutDiagram,
+  InjectionPathPlayground,
   JobSequencePlayground,
   JobStateDiagram,
   LoaderPlayground,
