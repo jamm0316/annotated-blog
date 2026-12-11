@@ -1,5 +1,5 @@
 ---
-title: 'AI 에이전트 기억 구조 재설계 기록'
+title: 'AI 에이전트 기억 구조 설계 기록'
 description: '총괄 에이전트 하네스 마루의 하위 세션이 결정과 컨벤션을 몰랐던 원인을 따라가, 기억을 언제 어떤 경로로 컨텍스트에 넣을지 다시 설계한 기록이다.'
 summary: '기억 누락 5건 중 검색이 원인인 것은 1건이었다. 결정은 같은 턴에 기록하고, 기억마다 주입 시점(늘·범위·단서)을 정해 시작·턴·행동 단서 세 경로로 넣도록 바꿨다.'
 hook: '그런데 48%의 세션은 기억 파일을 한 번도 열지 않았다.'
@@ -18,8 +18,16 @@ tags: ['AI 에이전트', '컨텍스트 엔지니어링', 'Claude Code', 'BM25',
 draft: false
 ---
 
-클로드 코드로 일하며 세션마다 기억이 끊기는 불편을 줄이기 위해 총괄 에이전트 하네스를 만들었다.
-이름은 마루이며 하위 세션을 열어 작업을 맡기고, 세션에서 나온 정보는 종류별 라벨을 달아 하나의 기억 저장소에 모은다.
+<Figure src="/posts/agent-memory-injection-timing/01-cover.png" alt="어두운 바탕에서 빛나는 점 하나로 여러 기억 노드가 선으로 이어지는 그래프 그림" width={1376} height={768} />
+
+클로드 코드로 일하며 세션마다 기억이 끊기는 불편을 줄이기 위해 총괄 에이전트 하네스를 만들었다. 이름은 마루이며 하위 세션을 열어 작업을 맡기고, 세션에서 나온 정보는 종류별 라벨을 달아 하나의 기억 저장소에 모은다.
+
+(마루 홈페이지: [https://jamm0316.github.io/maru/](https://jamm0316.github.io/maru/))
+
+<FigureRow>
+  <Figure src="/posts/agent-memory-injection-timing/02-sessions.png" alt="마루 앱의 작업 공간 목록. 본 세션 아래에 하위 세션들이 이어져 있다" width={425} height={327} />
+  <Figure src="/posts/agent-memory-injection-timing/03-memory-graph.png" alt="마루 앱의 기억 보기 그래프. 기억 하나를 고르면 이어진 기억들이 선으로 강조된다" width={1600} height={1209} />
+</FigureRow>
 
 마루를 이용해 업무를 처리하던 중 하위 세션에게 지난 작업에 대한 기억을 물었더니 4개중 3개만 대답을 했다. 해당 기억은 전날 오전 11시 45분, 총괄 에이전트인 마루에게 내일 해야할 일이니 기억해 두라고 지시했던 내용이엿다. 또한 오래전에 저장해뒀던 기억인 우리팀의 배포 브랜치를 다루는 컨벤션도 모르고 있었다.
 
@@ -33,7 +41,7 @@ draft: false
 
 세션끼리 대화를 주고받지 않아도 기억은 아래 두 단계로 이어진다.
 
-- 기록: 회고가 대화를 읽고 일지에 적는다. 일지에 쌓인 내용은 정리 과정을 거쳐 기억 파일과 설계 문서로 옮겨진다
+- 기록: 대화가 끝나면 회고가 돈다. 모델이 대화를 읽고 일지, 기억 파일, 설계 문서에 적는다
 - 주입: 세션이 시작할 때 훅이 기억 인덱스(기억 파일 목록)와 일지를 컨텍스트에 넣는다
 
 본 세션에서 정한 결정이 하위 세션까지 닿으려면 이 두 단계를 모두 거쳐야 한다.
@@ -90,6 +98,8 @@ draft: false
 
 최근 30일 동안 내가 말을 건 세션 140개를 쟀다. 마루 본 세션이 68개, 하위 세션이 72개였다.
 
+<Figure src="/posts/agent-memory-injection-timing/04-start-injection.png" alt="시작 주입량 구성 누적 막대. 마루 본 세션은 마루 CLAUDE.md 8.8, 기억 색인 4.9, 시작 훅 3.5, 전역 CLAUDE.md 0.9천 토큰이고, 하위 세션은 저장소 자동 기억 색인 9.1, 저장소 CLAUDE.md 3.3, 시작 훅 3.1, 전역 CLAUDE.md 0.9천 토큰이다" width={1600} height={584} />
+
 | 지표 | 값 |
 |---|---|
 | 세션 시작 때 넣는 양 | 본 세션 중앙값 17.9k 토큰, 하위 세션 14.8k 토큰 |
@@ -130,7 +140,7 @@ draft: false
 
 ## 기억마다 주입 시점을 정해 두기
 
-앞으로 할 일의 기억(prospective memory)은 그 일을 계속 신경 쓰며 지켜보지 않아도, 관련된 단서를 만나면 저절로 떠오를 수 있다는 연구가 있다. 특히 단서가 할 일과 직접 이어질 때 그렇다(출처: McDaniel & Einstein, 2000). 퇴근길에 우유를 사야 한다는 기억이 마트 앞을 지날 때 떠오르는 식이다.
+앞으로 할 일의 기억(prospective memory)은 그 일을 계속 신경 쓰며 지켜보지 않아도, 관련된 단서를 만나면 저절로 떠오를 수 있다는 연구가 있다. 특히 단서가 할 일과 직접 이어질 때 그렇다. 퇴근길에 우유를 사야 한다는 기억이 마트 앞을 지날 때 떠오르는 식이다.
 
 마루의 기억에도 이런 단서를 붙였다. 기억 종류(feedback, project 등)를 붙이던 기존 라벨에, 언제 넣을지 정하는 칸 4개를 더했다.
 
@@ -142,6 +152,8 @@ draft: false
 | `supersedes` | 옛 기억 이름 | 뒤집힌 사실. 옛 기억은 지우지 않고 폐기로 둔다 |
 
 불러오기는 `load` 값에 따라 세 경로로 나눴다.
+
+### 기억을 저장하고 불러오는 세 경로
 
 <InjectionPathPlayground caption="예시 기억으로 만든 시뮬레이션. 상한값은 실제 설정" />
 
@@ -198,13 +210,5 @@ draft: false
 
 - 낱말로 붙인 행동 단서를 회고가 붙이도록 바꾼다.
 - 통과하지 못한 누락 사건 2건을 다시 재현한다.
-- 평가 정답을 다시 만들어, 턴 검색에 임베딩을 섞으면 나아지는지 같은 조건에서 비교한다.
 - 이번 달 말, "기억해 달라고 했을 텐데" 같은 지적 횟수와 회고가 잡은 놓친 결정 수를 적용 전과 비교한다.
 
-## 참고
-
-- Anthropic, "Effective context engineering for AI agents", 2025
-- Anthropic, "Introducing Contextual Retrieval", 2024
-- Hong 외(Chroma), "Context Rot: How Increasing Input Tokens Impacts LLM Performance", 2025
-- McClelland 외, "Why there are complementary learning systems in the hippocampus and neocortex", Psychological Review, 1995
-- McDaniel & Einstein, "Strategic and Automatic Processes in Prospective Memory Retrieval: A Multiprocess Framework", Applied Cognitive Psychology, 2000
