@@ -7,6 +7,8 @@ import { NextNav } from '@/components/NextNav';
 import { PostArticle } from '@/components/PostArticle';
 import { Toc } from '@/components/Toc';
 import { formatDate, getNeighbours, getPost, getPosts } from '@/lib/posts';
+import { ldJson, postLd } from '@/lib/seo';
+import { AUTHOR, RSS_ALTERNATE, SITE_NAME, postUrl } from '@/lib/site';
 
 export function generateStaticParams() {
   return getPosts().map((p) => ({ slug: p.slug }));
@@ -20,10 +22,25 @@ export async function generateMetadata({ params }: PageProps<'/posts/[slug]'>): 
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return {};
+  const url = postUrl(slug);
   return {
     title: post.title,
     description: post.description,
-    openGraph: { type: 'article', title: post.title, description: post.description, publishedTime: post.date },
+    keywords: post.tags,
+    // 박물관 두루마리(/museum/read/<slug>)도 이 주소를 canonical 로 가리킨다
+    alternates: { canonical: url, types: RSS_ALTERNATE },
+    openGraph: {
+      type: 'article',
+      url,
+      siteName: SITE_NAME,
+      locale: post.lang === 'en' ? 'en_US' : 'ko_KR',
+      title: post.title,
+      description: post.description,
+      publishedTime: post.date,
+      authors: [AUTHOR.url],
+      section: post.category === 'book' ? '독후감' : '기술 노트',
+      tags: post.tags,
+    },
   };
 }
 
@@ -36,6 +53,8 @@ export default async function PostPage({ params }: PageProps<'/posts/[slug]'>) {
 
   return (
     <>
+      {/* 검색엔진용 구조화 데이터(BlogPosting). 화면에는 보이지 않는다 */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(postLd(post)) }} />
       <div className="post-shell">
         <aside className="post-shell__toc">
           <Toc />
