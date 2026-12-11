@@ -8,7 +8,7 @@
 - `src/lib/areas.ts` — 역량 칩 이름 목록 `AREAS`
 - `src/lib/remark-unnest-links.mjs` — `<a>` 안의 마크다운 링크를 풀어 중첩 `<a>` 를 막는 remark 플러그인
 - `src/mdx-components.tsx` — 글 안에서 import 없이 쓰는 컴포넌트 등록(`useMDXComponents`)
-- `src/components/PostArticle.tsx` — 글 머리·MDX 본문·EOF (글 페이지와 박물관 읽기 창이 함께 씀)
+- `src/components/PostArticle.tsx` — 글 머리·MDX 본문·EOF·좋아요(`LikeButton`, stats 도메인) (글 페이지와 박물관 읽기 창이 함께 씀)
 - `src/components/Toc.tsx` — 목차와 지금 읽는 소제목 표시
 - `src/components/NextNav.tsx` — 바닥에서 올라오는 이어서 읽기 카드
 - `src/components/EndMark.tsx` — 본문 끝 `EOF` 표시

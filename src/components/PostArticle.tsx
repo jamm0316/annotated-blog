@@ -2,6 +2,7 @@
 // @MX:SPEC: .claude/docs/domains/posts.md
 
 import { EndMark } from '@/components/EndMark';
+import { LikeButton } from '@/components/LikeButton';
 import { ViewBeacon } from '@/components/ViewBeacon';
 import { ViewCount } from '@/components/ViewCount';
 import { ShareButton } from '@/components/ShareButton';
@@ -44,6 +45,8 @@ export async function PostArticle({ post }: { post: PostMeta }) {
         <Body />
       </div>
       <EndMark />
+      {/* 좋아요(stats 도메인). DB 가 없으면 그리지 않는다 */}
+      <LikeButton slug={post.slug} />
       {/* 10초 넘게 읽으면 조회 한 번(stats 도메인). 글 페이지와 박물관 두루마리 모두 센다 */}
       <ViewBeacon slug={post.slug} />
     </article>
