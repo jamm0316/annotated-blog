@@ -1141,6 +1141,22 @@ button:active:not(:disabled) {
 .post-shell__toc {
   padding-top: 112px;
 }
+
+/* 글 아래 댓글(comments 도메인, giscus). 본문 칸 아래 줄에 놓는다. iframe 안 색은 public/giscus/*.css 가 정한다 */
+.post-comments {
+  grid-column: 2;
+  min-width: 0;
+  margin-top: 56px;
+}
+.post-comments__label {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: var(--ink-70);
+}
+.post-comments__frame {
+  min-height: 120px;
+}
+
 .article {
   min-width: 0;
   padding-top: 104px;
@@ -3103,6 +3119,9 @@ button:active:not(:disabled) {
   }
   .post-shell__toc {
     display: none;
+  }
+  .post-comments {
+    grid-column: 1;
   }
   .next-nav__inner {
     grid-template-columns: minmax(0, var(--prose));

@@ -1,0 +1,37 @@
+/* @MX:NOTE: giscus 댓글 iframe 의 다크 테마. 기본 dark 위에 사이트 토큰 값(검정·흰 글자·주황)을 덮는다 */
+/* @MX:SPEC: .claude/docs/domains/comments.md */
+/* iframe 은 사이트 CSS 변수를 읽지 못해 globals.css :root 의 값을 그대로 옮겨 적는다. 그쪽을 바꾸면 여기도 고친다 */
+@import url('https://giscus.app/themes/dark.css');
+
+main {
+  --color-canvas-default: #0b0b0b;
+  --color-canvas-overlay: #141414;
+  --color-canvas-inset: #0b0b0b;
+  --color-canvas-subtle: #141414;
+  --color-fg-default: #ececec;
+  --color-fg-muted: rgb(236 236 236 / 0.7);
+  --color-fg-subtle: rgb(236 236 236 / 0.7);
+  --color-border-default: rgb(236 236 236 / 0.28);
+  --color-border-muted: rgb(236 236 236 / 0.12);
+  --color-accent-fg: #ff7a1a;
+  --color-accent-emphasis: #ff7a1a;
+  --color-accent-muted: rgb(255 122 26 / 0.4);
+  --color-accent-subtle: rgb(255 122 26 / 0.1);
+  --color-btn-text: #ececec;
+  --color-btn-bg: #141414;
+  --color-btn-border: rgb(236 236 236 / 0.28);
+  --color-btn-hover-bg: #141414;
+  --color-btn-hover-border: #ff7a1a;
+  --color-btn-active-bg: #141414;
+  --color-btn-selected-bg: #141414;
+  --color-btn-primary-text: #0b0b0b;
+  --color-btn-primary-bg: #ff7a1a;
+  --color-btn-primary-border: #ff7a1a;
+  --color-btn-primary-hover-bg: #ff7a1a;
+  --color-btn-primary-hover-border: #ff7a1a;
+  --color-btn-primary-selected-bg: #ff7a1a;
+  --color-btn-primary-disabled-text: rgb(11 11 11 / 0.7);
+  --color-btn-primary-disabled-bg: rgb(255 122 26 / 0.5);
+  --color-btn-primary-disabled-border: transparent;
+  --color-segmented-control-button-bg: #0b0b0b;
+}
