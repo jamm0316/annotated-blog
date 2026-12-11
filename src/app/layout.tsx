@@ -12,7 +12,7 @@ import { SearchPalette } from '@/components/SearchPalette';
 import { VisitCounter } from '@/components/VisitCounter';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { getSearchItems } from '@/lib/search';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
+import { AUTHOR, RSS_ALTERNATE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.css';
 
 // 본문·제목은 읽기 편한 명조(Noto Serif KR), 날짜·라벨·수치·코드는 고정폭(IBM Plex Mono).
@@ -43,9 +43,17 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
-  // RSS 리더가 첫 화면 주소만 받아도 /feed.xml 을 찾게 한다
-  alternates: { types: { 'application/rss+xml': [{ url: '/feed.xml', title: SITE_NAME }] } },
-  openGraph: { siteName: SITE_NAME, locale: 'ko_KR' },
+  applicationName: SITE_NAME,
+  authors: [{ name: AUTHOR.name, url: AUTHOR.url }],
+  creator: AUTHOR.name,
+  // RSS 리더가 첫 화면 주소만 받아도 /feed.xml 을 찾게 한다.
+  // canonical 은 여기 두지 않는다. 레이아웃에 두면 자기 canonical 이 없는 모든 페이지가 첫 화면을 가리킨다
+  alternates: { types: RSS_ALTERNATE },
+  // 검색 결과에 큰 미리보기 그림과 긴 요약을 써도 된다고 알린다
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
+  // @MX:WARN: 자식 페이지가 openGraph 를 주면 이 객체가 통째로 바뀐다. 글 페이지는 siteName·locale 을 다시 넣는다
+  // @MX:REASON: Next 메타데이터는 openGraph·alternates 를 깊게 합치지 않는다. 빼면 글 링크 미리보기에서 사이트 이름이 사라진다
+  openGraph: { siteName: SITE_NAME, locale: 'ko_KR', type: 'website' },
   twitter: { card: 'summary_large_image' },
 };
 
