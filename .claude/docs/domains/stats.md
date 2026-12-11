@@ -1,6 +1,6 @@
 # stats
 
-방문자 수(today · total)와 글별 조회수, 조회수로 정하는 BEST·HOT 표식. 저장소는 Vercel 마켓플레이스로 연동한 Supabase Postgres(서울 `icn1`)다.
+방문자 수(today · total)와 글별 조회수, 조회수로 정하는 BEST·HOT 표식, 글 좋아요. 저장소는 Vercel 마켓플레이스로 연동한 Supabase Postgres(서울 `icn1`)다.
 
 ## 코드 위치
 
@@ -11,7 +11,9 @@
 - `src/components/VisitCounter.tsx`: 바닥글의 `today N · total M`(클라이언트)
 - `src/components/ViewBeacon.tsx`: 글을 10초 넘게 읽으면 조회 한 번(클라이언트, `PostArticle` 안)
 - `src/components/ViewCount.tsx`: 글 머리 읽는 시간 옆의 `조회 N`(클라이언트, `PostArticle` 안). `GET /api/view?slug=` 로 읽는다
-- `next.config.ts` 의 `outputFileTracingIncludes['/api/view']`: 라우트가 요청 때 글 목록(`getPosts`)을 읽으므로 글 MDX 를 함수 번들에 싣는다
+- `src/app/api/like/route.ts`: `GET`·`POST /api/like`
+- `src/components/LikeButton.tsx`: 본문 끝 EOF 아래 좋아요 버튼(클라이언트, `PostArticle` 안)
+- `next.config.ts` 의 `outputFileTracingIncludes['/api/view']`·`['/api/like']`: 라우트가 요청 때 글 목록(`getPosts`)을 읽으므로 글 MDX 를 함수 번들에 싣는다
 
 ## 1. 컨텍스트 내부
 
@@ -21,9 +23,10 @@
 | --- | --- | --- | --- |
 | `site_visits` | `day date`, `visitor text` | `(day, visitor)` | 그날 사이트에 온 사람 한 줄 |
 | `post_views` | `slug text`, `day date`, `visitor text` | `(slug, day, visitor)` | 그날 그 글을 읽은 사람 한 줄. `post_views_day` 색인 |
+| `post_likes` | `slug text`, `liker text`, `day date`, `visitor text` | `(slug, liker)` | 지금 남아 있는 좋아요 한 줄. `liker` = 브라우저 번호 해시, `day`·`visitor` = 누른 날과 그날의 방문자 해시. `post_likes_slug_day_visitor` 색인 |
 
 - 처음 쓸 때 `ensureSchema` 가 `create table if not exists` 로 만든다(SQL Editor 에서 따로 돌리지 않는다). 인스턴스마다 한 번, 실패하면 다음 호출에서 다시 한다.
-- **두 표 모두 RLS 를 켠다**(정책 없음). public 스키마는 Supabase REST API 로 보이는데, 브라우저에 공개된 `NEXT_PUBLIC_SUPABASE_ANON_KEY` 로는 읽지도 쓰지도 못하게 하려는 것이다. 서버의 `POSTGRES_URL`(표 주인 `postgres`)만 쓴다.
+- **세 표 모두 RLS 를 켠다**(정책 없음). public 스키마는 Supabase REST API 로 보이는데, 브라우저에 공개된 `NEXT_PUBLIC_SUPABASE_ANON_KEY` 로는 읽지도 쓰지도 못하게 하려는 것이다. 서버의 `POSTGRES_URL`(표 주인 `postgres`)만 쓴다.
 - 같은 사람이 같은 날 다시 와도 `on conflict do nothing` 으로 한 줄만 남는다.
 
 ### 세는 규칙
@@ -34,6 +37,14 @@
 - **방문**: `VisitCounter` 가 화면을 열 때 한 번 `POST /api/visit`. 레이아웃이 유지되는 클라이언트 이동에서는 다시 부르지 않는다.
 - **조회**: `ViewBeacon` 이 탭이 보이는 동안만 1초마다 시간을 더해 `READ_MS = 10_000`(10초)를 넘으면 `POST /api/view` 를 한 번(`keepalive`) 보낸다. 글 페이지와 박물관 두루마리 모두 `PostArticle` 을 쓰므로 둘 다 센다. 연구실 항목은 사이트 밖이라 세지 않는다.
 - **글 머리 조회수**: `ViewCount` 가 `GET /api/view?slug=` 로 `{ views }`(그 글의 `post_views` 줄 수)를 받아 읽는 시간 옆에 `조회 N` 으로 보인다. 0 도 실제 값이면 보인다. 받기 전·실패(400 없는 글, 503 DB 없음, 502 DB 오류)면 아무것도 보이지 않는다. CDN 에 1분(`s-maxage=60`) 둔다. 박물관 설명판은 따로 `VIEWS_SHOW` 문턱을 쓴다.
+
+### 좋아요 규칙
+
+- **누가**: 로그인이 없으므로 브라우저 하나를 한 사람으로 본다. `LikeButton` 이 처음 열릴 때 `crypto.randomUUID()` 로 번호를 만들어 localStorage `evan-log:liker` 에 둔다. 서버는 번호 원문 대신 `likerHash` = sha256(`소금|like|번호`) 앞 32자만 저장한다. 날짜를 섞지 않아 다음 날에도 같은 브라우저가 자기 좋아요를 취소할 수 있다.
+- **누르기·취소**: `POST { slug, client, liked }`. `liked: true` 는 `on conflict do nothing` 으로 한 줄, `false` 는 그 줄을 지운다. 같은 요청을 두 번 보내도 결과가 같다. 응답은 늘 그 뒤의 `{ likes, liked }`.
+- **부풀리기 막기**: 저장소를 지우면 번호가 새로 생기므로, 같은 방문자 해시(`visitorHash`, IP·브라우저·날짜)가 한 글에 하루 동안 남긴 다른 좋아요가 `PER_VISITOR_DAY = 3` 개 이상이면 429. 같은 IP 를 쓰는 여러 사람을 생각해 1 이 아니라 3 이다. 로봇 User-Agent 는 403.
+- **화면**: 수를 받기 전이나 DB 가 없으면(503) 버튼을 그리지 않는다(지어낸 0 을 보이지 않는다). 누르면 바로 바꿔 보이고 서버 값으로 맞추며, 실패하면 되돌리고 오류 문구를 옆에 띄운다. 누른 상태는 강조색, 누를 때 하트가 한 번(`--dur-liquid`) 튄다. 박물관 두루마리에서도 보인다(`PostArticle`).
+- 목록·박물관 진열대에는 좋아요 수를 보이지 않는다. 순위(HOT·BEST)는 조회수만 본다.
 
 ### 순위 규칙(`RANK_RULES`, 처음 값)
 
@@ -67,6 +78,7 @@ export function kstDay(offsetDays?: number): string
 export function visitorHash(request: Request, day: string): string
 export function isBot(request: Request): boolean
 export function foreignOrigin(request: Request): boolean
+export function likerHash(client: string): string
 
 // src/lib/stats.ts
 export type Rank = 'hot' | 'best'
@@ -100,6 +112,26 @@ export function ViewBeacon({ slug }: { slug: string }): null
 | 403 | Origin host ≠ 요청 host |
 | 502 | DB 실패(서버 로그 `[view]`) |
 
+`GET /api/like?slug=&client=` (`client` 는 UUID)
+
+| 상태 | 응답 |
+| --- | --- |
+| 200 | `{ "likes": number, "liked": boolean }` (`cache-control: no-store`) |
+| 400 | 공개 글 slug 가 아니거나 client 가 UUID 가 아님 |
+| 503 | `POSTGRES_URL` 없음 |
+| 502 | DB 실패(서버 로그 `[like]`) |
+
+`POST /api/like` 본문 `{ "slug": string, "client": "<UUID>", "liked": boolean }`
+
+| 상태 | 응답 |
+| --- | --- |
+| 200 | `{ "likes": number, "liked": boolean }` |
+| 400 | 없는 글 또는 본문 모양이 틀림 |
+| 403 | Origin host ≠ 요청 host, 또는 로봇 |
+| 429 | 같은 방문자가 그 글에 오늘 `PER_VISITOR_DAY` 개를 이미 남김: `{ "error": "오늘은 더 누를 수 없습니다." }` |
+| 503 | `POSTGRES_URL` 없음 |
+| 502 | DB 실패(서버 로그 `[like]`) |
+
 ### 환경변수
 
 Vercel 의 Supabase 연동이 넣는다. 코드는 `POSTGRES_URL` 만 읽는다(서버 전용). 값은 코드·문서에 옮겨 적지 않는다. 박물관 실시간 관람객(museum 도메인 `presence.ts`)은 같은 프로젝트의 Realtime 을 공개 주소·공개 키(`NEXT_PUBLIC_SUPABASE_URL || SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`)로 쓴다. DB 표와는 상관없다.
@@ -109,10 +141,10 @@ Vercel 의 Supabase 연동이 넣는다. 코드는 `POSTGRES_URL` 만 읽는다(
 | 방향 | 상대 | 방식 |
 | --- | --- | --- |
 | stats → posts | `getPosts()` 로 공개 글만 순위·조회에 넣는다 | `stats.ts`, `api/view` 가 import |
-| posts → stats | `PostArticle` 이 `<ViewBeacon slug>` 를 본문 끝에, `<ViewCount slug>` 를 글 머리 읽는 시간 옆에 둔다 | import |
+| posts → stats | `PostArticle` 이 `<ViewBeacon slug>`·`<LikeButton slug>` 를 본문 끝에, `<ViewCount slug>` 를 글 머리 읽는 시간 옆에 둔다 | import |
 | browse → stats | `app/page.tsx` 가 `getPostStats()` 의 `ranks` 를 `BrowserPost.rank` 로 넘기고 `PostBrowser` 가 `HOT`/`BEST` 를 그린다. `revalidate = 3600` | import |
 | museum → stats | `app/museum/page.tsx` 가 `getPostStats()` 를 `withStats` 로 진열품 `rank`·`views` 에 얹는다. 엔진이 HOT 빛 테·BEST 메달과 설명판 문구를 그린다. `revalidate = 3600` | import |
 | shell → stats | `layout.tsx` 바닥글에 `<VisitCounter />` | import |
 | stats → 외부 | Supabase Postgres(서울), `postgres` 패키지 | TCP |
 
-최종 갱신: 2026-11-07
+최종 갱신: 2026-12-11

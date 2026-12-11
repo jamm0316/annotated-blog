@@ -1,4 +1,4 @@
-// @MX:NOTE: Supabase Postgres 연결(POSTGRES_URL)과 방문·조회 표 만들기, 방문자 해시·봇 판별·한국 날짜
+// @MX:NOTE: Supabase Postgres 연결(POSTGRES_URL)과 방문·조회·좋아요 표 만들기, 방문자 해시·봇 판별·한국 날짜
 // @MX:SPEC: .claude/docs/domains/stats.md
 import { createHash } from 'node:crypto';
 import postgres from 'postgres';
@@ -46,8 +46,17 @@ create table if not exists post_views (
   primary key (slug, day, visitor)
 );
 create index if not exists post_views_day on post_views (day);
+create table if not exists post_likes (
+  slug text not null,
+  liker text not null,
+  day date not null,
+  visitor text not null,
+  primary key (slug, liker)
+);
+create index if not exists post_likes_slug_day_visitor on post_likes (slug, day, visitor);
 alter table site_visits enable row level security;
 alter table post_views enable row level security;
+alter table post_likes enable row level security;
 `;
 
 let ready: Promise<void> | null = null;
@@ -75,6 +84,13 @@ export function visitorHash(request: Request, day: string): string {
   const ua = request.headers.get('user-agent') ?? '';
   const salt = createHash('sha256').update(process.env.POSTGRES_URL ?? '').digest('hex');
   return createHash('sha256').update(`${salt}|${day}|${ip}|${ua}`).digest('hex').slice(0, 32);
+}
+
+// 좋아요를 누른 브라우저를 가리키는 값. 브라우저가 만든 임의 번호(localStorage)를 서버 소금과 섞어 해시한다.
+// 날짜를 섞지 않아 같은 브라우저는 다음 날에도 같은 값이고, 그래서 좋아요를 취소할 수 있다.
+export function likerHash(client: string): string {
+  const salt = createHash('sha256').update(process.env.POSTGRES_URL ?? '').digest('hex');
+  return createHash('sha256').update(`${salt}|like|${client}`).digest('hex').slice(0, 32);
 }
 
 const BOT = /bot|crawl|spider|slurp|preview|fetch|headless|lighthouse|monitor|curl|wget|python|axios|node-fetch/i;
