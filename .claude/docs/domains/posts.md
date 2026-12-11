@@ -13,7 +13,7 @@
 - `src/components/NextNav.tsx` — 바닥에서 올라오는 이어서 읽기 카드
 - `src/components/EndMark.tsx` — 본문 끝 `EOF` 표시
 - `src/components/ShareButton.tsx` — 글 머리 메타 줄 오른쪽 끝 '공유' 버튼
-- `src/app/posts/[slug]/page.tsx` — 글 페이지 라우트
+- `src/app/posts/[slug]/page.tsx` — 글 페이지 라우트. 본문 칸 아래 댓글(`Comments`, comments 도메인)
 - 참고: `next.config.ts` 의 MDX 설정, `content/posts/*/index.mdx`, AGENTS.md '글 추가'
 
 ## 1. 컨텍스트 내부

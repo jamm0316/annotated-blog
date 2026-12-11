@@ -1,11 +1,13 @@
-// @MX:NOTE: 글 페이지 라우트(/posts/[slug]). 정적 생성, 목차·본문·이어서 읽기를 놓는다
+// @MX:NOTE: 글 페이지 라우트(/posts/[slug]). 정적 생성, 목차·본문·댓글·이어서 읽기를 놓는다
 // @MX:SPEC: .claude/docs/domains/posts.md
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Comments } from '@/components/Comments';
 import { NextNav } from '@/components/NextNav';
 import { PostArticle } from '@/components/PostArticle';
 import { Toc } from '@/components/Toc';
+import { commentsEnabled } from '@/lib/comments';
 import { formatDate, getNeighbours, getPost, getPosts } from '@/lib/posts';
 
 export function generateStaticParams() {
@@ -41,6 +43,8 @@ export default async function PostPage({ params }: PageProps<'/posts/[slug]'>) {
           <Toc />
         </aside>
         <PostArticle post={post} />
+        {/* 댓글은 글 페이지에만 둔다. 박물관 두루마리에는 넣지 않는다(comments 도메인) */}
+        {commentsEnabled && <Comments slug={post.slug} />}
       </div>
 
       {neighbours.length > 0 && (
