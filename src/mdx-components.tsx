@@ -4,6 +4,9 @@
 import type { ComponentProps } from 'react';
 import type { MDXComponents } from 'mdx/types';
 import Link from 'next/link';
+import { AlertFailureSequence } from '@/components/mdx/AlertFailureSequence';
+import { AlertFlowDiagram } from '@/components/mdx/AlertFlowDiagram';
+import { AlertGuardsDiagram } from '@/components/mdx/AlertGuardsDiagram';
 import { AuthzFlowDiagram } from '@/components/mdx/AuthzFlowDiagram';
 import { AuthzPointsDiagram } from '@/components/mdx/AuthzPointsDiagram';
 import { BatchPlayground } from '@/components/mdx/BatchPlayground';
@@ -21,6 +24,7 @@ import { JobSequencePlayground } from '@/components/mdx/JobSequencePlayground';
 import { JobStateDiagram } from '@/components/mdx/JobStateDiagram';
 import { LoaderPlayground } from '@/components/mdx/LoaderPlayground';
 import { NextStepPlayground } from '@/components/mdx/NextStepPlayground';
+import { PubSubStreamsDiagram } from '@/components/mdx/PubSubStreamsDiagram';
 import { QueueClassDiagram } from '@/components/mdx/QueueClassDiagram';
 import { RecoveryPlayground } from '@/components/mdx/RecoveryPlayground';
 
@@ -31,6 +35,9 @@ import { RecoveryPlayground } from '@/components/mdx/RecoveryPlayground';
 // @MX:WARN: 여기 등록한 클라이언트 컴포넌트에 글에서 함수를 props 로 넘기지 않는다
 // @MX:REASON: MDX 는 서버에서 그리므로 클라이언트 컴포넌트로 함수를 넘기면 직렬화 오류가 난다
 const components: MDXComponents = {
+  AlertFailureSequence,
+  AlertFlowDiagram,
+  AlertGuardsDiagram,
   AuthzFlowDiagram,
   AuthzPointsDiagram,
   BatchPlayground,
@@ -47,6 +54,7 @@ const components: MDXComponents = {
   JobStateDiagram,
   LoaderPlayground,
   NextStepPlayground,
+  PubSubStreamsDiagram,
   QueueClassDiagram,
   RecoveryPlayground,
   // 글끼리 잇는 내부 링크(/posts/<slug>)는 사이트 안에서 이동한다. 밖으로 가는 링크는 그대로 둔다.

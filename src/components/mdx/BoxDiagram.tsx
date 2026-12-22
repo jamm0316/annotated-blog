@@ -13,8 +13,8 @@ export type BoxNode = {
   w: number;
   h: number;
   lines: string[];
-  // box = 사각형, pill = 시작·끝(둥근 끝), db = 저장소(원통)
-  shape?: 'box' | 'pill' | 'db';
+  // box = 사각형, pill = 시작·끝(둥근 끝), db = 저장소(원통), diamond = 판단(마름모)
+  shape?: 'box' | 'pill' | 'db' | 'diamond';
   // 기울여 쓰는 줄 번호(예: 'Service 자리')
   em?: number[];
   // true 면 여러 줄이 한 문장을 이어 쓴 것이라 모든 줄을 첫 줄과 같은 모양으로 쓴다
@@ -130,6 +130,11 @@ export function BoxDiagram({ label, width, height, maxWidth, minWidth, nodes, ed
                     />
                     <path className="diagram__db" d={`M${n.x} ${n.y + 8} A${n.w / 2} 8 0 0 0 ${n.x + n.w} ${n.y + 8}`} />
                   </>
+                ) : n.shape === 'diamond' ? (
+                  <path
+                    className="diagram__db"
+                    d={`M${n.x + n.w / 2} ${n.y} L${n.x + n.w} ${n.y + n.h / 2} L${n.x + n.w / 2} ${n.y + n.h} L${n.x} ${n.y + n.h / 2} Z`}
+                  />
                 ) : (
                   <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={n.shape === 'pill' ? n.h / 2 : 6} />
                 )}

@@ -86,6 +86,10 @@ draft: false
 | `<AuthzPointsDiagram caption />` | 인가 네 구성 요소(PEP·PDP·PIP·PAP) 구조도를 원래 모양대로 그린다. 움직임은 클래스 다이어그램과 같다 (`channeltalk-meetup-authorization`) |
 | `<AuthzFlowDiagram caption />` | 유저챗 목록 요청의 인가 흐름도(게이트웨이·애플리케이션 묶음, 아니오 분기는 점선). 움직임은 같다 (`channeltalk-meetup-authorization`) |
 | `<FigureRow>` 안에 `<Figure>` 2~3장 | 그림을 가로 한 줄에 나란히 놓는다(Medium 이미지 그리드). 각 그림이 가로/세로 비율만큼 폭을 나눠 높이가 같아진다 (`channeltalk-meetup-authorization`) |
+| `<AlertFlowDiagram caption />` | 전처리 이벤트가 Redis Streams 를 거쳐 알림 컨슈머와 외부 채널로 가는 구조도 (`why-no-outbox-inbox-for-notifications`) |
+| `<PubSubStreamsDiagram caption />` | Pub/Sub 과 Streams 컨슈머 그룹이 메시지를 보관하는 차이를 위아래로 비교한 구조도 (`why-no-outbox-inbox-for-notifications`) |
+| `<AlertFailureSequence caption />` | 알림 한 건이 나가는 시퀀스와 끊길 수 있는 지점 (a)~(e). 움직이지 않는다 (`why-no-outbox-inbox-for-notifications`) |
+| `<AlertGuardsDiagram caption />` | 아웃박스·영속화·재처리·인박스를 모두 두었다고 가정한 구조도 (`why-no-outbox-inbox-for-notifications`) |
 | `<LoaderPlayground t r pool caption />` | 동시 로더 수 ≒ T × R 을 독자가 바꿔 보는 그림 (`cache-stampede`) |
 | `<HeapPlayground peak rows ratio memory caption />` | 측정 피크 힙을 건수에 비례해 늘려 컨테이너 힙 한도와 비교 (`ttlb-ttfb-download-api-bottleneck`) |
 | `<BatchPlayground n batch batchMb caption />` | 쿼리 수 N → ⌈N/batch⌉ 와 batch 메모리 (`stream-pipeline-download-oom`) |
