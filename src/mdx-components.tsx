@@ -13,6 +13,7 @@ import { BatchPlayground } from '@/components/mdx/BatchPlayground';
 import { CharBudgetDiagram } from '@/components/mdx/CharBudgetDiagram';
 import { ClaimPlayground } from '@/components/mdx/ClaimPlayground';
 import { CodeBlock } from '@/components/mdx/CodeBlock';
+import { DecisionLogPlayground } from '@/components/mdx/DecisionLogPlayground';
 import { DecisionTimelinePlayground } from '@/components/mdx/DecisionTimelinePlayground';
 import { FailurePointPlayground } from '@/components/mdx/FailurePointPlayground';
 import { Figure } from '@/components/mdx/Figure';
@@ -23,10 +24,12 @@ import { InjectionPathPlayground } from '@/components/mdx/InjectionPathPlaygroun
 import { JobSequencePlayground } from '@/components/mdx/JobSequencePlayground';
 import { JobStateDiagram } from '@/components/mdx/JobStateDiagram';
 import { LoaderPlayground } from '@/components/mdx/LoaderPlayground';
+import { MemoryPickPlayground } from '@/components/mdx/MemoryPickPlayground';
 import { NextStepPlayground } from '@/components/mdx/NextStepPlayground';
 import { PubSubStreamsDiagram } from '@/components/mdx/PubSubStreamsDiagram';
 import { QueueClassDiagram } from '@/components/mdx/QueueClassDiagram';
 import { RecoveryPlayground } from '@/components/mdx/RecoveryPlayground';
+import { SddFlowDiagram } from '@/components/mdx/SddFlowDiagram';
 
 // 글 안에서 import 없이 쓰는 컴포넌트를 여기에 등록한다.
 // pre·table 은 마크다운이 만든 태그를 바꿔 끼운다.
@@ -43,6 +46,7 @@ const components: MDXComponents = {
   BatchPlayground,
   CharBudgetDiagram,
   ClaimPlayground,
+  DecisionLogPlayground,
   DecisionTimelinePlayground,
   FailurePointPlayground,
   Figure,
@@ -53,10 +57,12 @@ const components: MDXComponents = {
   JobSequencePlayground,
   JobStateDiagram,
   LoaderPlayground,
+  MemoryPickPlayground,
   NextStepPlayground,
   PubSubStreamsDiagram,
   QueueClassDiagram,
   RecoveryPlayground,
+  SddFlowDiagram,
   // 글끼리 잇는 내부 링크(/posts/<slug>)는 사이트 안에서 이동한다. 밖으로 가는 링크는 그대로 둔다.
   // 박물관 두루마리 안에서는 Reader 가 이 링크를 가로채 그 글의 두루마리로 바꿔 연다.
   // @MX:WARN: 내부 링크에 prefetch 를 켜지 않는다

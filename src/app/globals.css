@@ -2560,6 +2560,219 @@ button:active:not(:disabled) {
   }
 }
 
+/* 재생 그림의 자리 잡기: 마지막 장면을 보이지 않게 겹쳐 두어 높이가 바뀌지 않는다(DecisionLog·MemoryPick) */
+.play__stack {
+  display: grid;
+}
+.play__stack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.play__sizer {
+  visibility: hidden;
+}
+
+/* 결정이 뒤집힌 뒤 문서에 남는 것(DecisionLogPlayground) */
+.dlog {
+  padding: 12px 16px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+.dlog__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  font-size: 12px;
+  color: var(--ink-70);
+  border-bottom: 1px solid var(--line);
+}
+.dlog__lines {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dlog__line {
+  position: relative;
+  margin: 0;
+  padding-left: 28px;
+  font-size: 14px;
+  line-height: 1.7;
+  transition: color var(--dur-fast) ease-out;
+}
+.dlog__line strong {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 500;
+}
+.dlog__line.is-old {
+  color: var(--ink-70);
+}
+.dlog__line.is-old .dlog__mark {
+  color: var(--accent);
+}
+/* D-8 첫 줄 왼쪽에서 D-10 첫 줄 왼쪽까지 내려가는 선. 위에서 아래로 한 번 드러난다 */
+.dlog__link {
+  position: absolute;
+  top: 12px;
+  left: 6px;
+  width: 16px;
+  height: calc(100% + 16px);
+  border: 1px solid var(--accent);
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+  clip-path: inset(-6px -6px 100% -2px);
+}
+.dlog__link::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  bottom: -5px;
+  border: 4.5px solid transparent;
+  border-left: 7px solid var(--accent);
+  border-right: 0;
+}
+.dlog__link.is-drawn {
+  clip-path: inset(-6px -6px -6px -2px);
+  transition: clip-path var(--dur-slow) var(--ease-out);
+}
+.dlog__answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+.dlog__answers > div {
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+.dlog__answers dt {
+  font-size: 12px;
+  color: var(--ink-70);
+}
+.dlog__answers dd {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* 키워드 검색 뒤 한 번 더 고르기(MemoryPickPlayground) */
+.mpick__msg {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--ink-70);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  transition: color var(--dur-fast) ease-out;
+}
+.mpick__msg.is-on {
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+.mpick__msg .mono {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-70);
+}
+.mpick__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mpick__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-70);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  transition:
+    color var(--dur-fast) ease-out,
+    border-color var(--dur-fast) ease-out;
+}
+.mpick__card.is-found {
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+.mpick__card.is-sent {
+  color: var(--ink);
+  border: 1px solid var(--accent);
+}
+.mpick__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-70);
+}
+.mpick__meta strong {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.mpick__card.is-found strong {
+  color: var(--ink);
+}
+.mpick__card.is-sent strong {
+  color: var(--accent);
+}
+.mpick__out {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+.mpick__out p {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--ink-70);
+}
+.mpick__out ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.mpick__out li {
+  margin: 0;
+}
+.mpick__out li .mono {
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--ink-70);
+}
+.mpick__basis {
+  margin-left: 12px;
+  font-size: 12px;
+  color: var(--ink-70);
+}
+@media (max-width: 600px) {
+  .mpick__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mpick__basis {
+    display: block;
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dlog__link.is-drawn {
+    transition: none;
+  }
+}
+
 /* 원문 모양 그대로 그린 다이어그램(QueueClassDiagram·JobStateDiagram).
    화면에 들어오면 화살표가 한 번 그려지고(useDrawOnce), 박스에 올리면 이어진 화살표만 강조한다 */
 .diagram__scroll {

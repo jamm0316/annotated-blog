@@ -104,6 +104,9 @@ draft: false
 | `<IndexCutDiagram total kept cols caption />` | 기억 인덱스 한 줄을 한 칸으로 그려 글자 수 상한에서 잘린 줄을 면적으로 보인다. 화면에 들어오면 들어간 칸이 한 번 칠해진다 (`agent-memory-injection-timing`) |
 | `<InjectionPathPlayground caption />` | 예시 기억 카드와 상황 버튼. 상황마다 시작·턴·행동 단서 경로가 넣는 카드를 켠다 (`agent-memory-injection-timing`) |
 | `<CharBudgetDiagram budget longLen shortLen before after caption />` | 같은 글자 수 상한에 긴 줄 형식과 짧은 줄 형식이 들어가는 양을 상자 두 개로 비교한다 (`agent-memory-injection-timing`) |
+| `<SddFlowDiagram caption />` | Design Docs 가 구현의 입력이 되고 끝나면 도메인 spec 이 갱신되는 흐름도. 움직임은 클래스 다이어그램과 같다 (`recording-decisions-with-ai-agents`) |
+| `<DecisionLogPlayground caption />` | 장면 버튼(최신 내용만 남기기 / 모두 쌓아 두기 / '대체됨' 표시하기)을 누르면 결정이 뒤집힌 뒤 문서에 남는 줄과 두 질문(지금 기준은? 왜 바뀌었나?)의 답이 재생된다 (`recording-decisions-with-ai-agents`) |
+| `<MemoryPickPlayground caption />` | 장면 버튼(키워드 검색만 / 작은 모델이 한 번 더 고르기)을 누르면 예시 기억 여섯 장 가운데 후보와 전달되는 기억이 차례로 켜진다 (`recording-decisions-with-ai-agents`) |
 
 - 다이어그램(구조도·흐름도·UML)과 표는 이미지로 넣지 않는다. 다이어그램은 SVG 컴포넌트로 그리고(상자·화살표 그림은 `BoxDiagram` 에 데이터만 넘겨 만든다), 표는 마크다운 표로 쓴다. `Figure` 는 사진·캡처에만 쓴다.
 - 글 안의 그림은 독자가 조작법을 익혀야 하는 놀이터로 만들지 않는다. 모델하우스처럼 스스로 한 번 움직이거나, 장면 버튼 한 번에 그 장면이 처음부터 재생돼 문제가 나는 곳을 짚어 보이게 한다. 슬라이더나 한 칸씩 넘기기처럼 독자가 값을 조정하는 방식은 새로 만들지 않는다. 원래 다이어그램(UML·상태도)은 모양을 그대로 두고 움직임만 조금 더한다.
